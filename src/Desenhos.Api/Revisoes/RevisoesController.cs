@@ -1,3 +1,5 @@
+using Desenhos.Api.Seguranca;
+using Microsoft.AspNetCore.Authorization;
 using Desenhos.Application;
 using Desenhos.Domain;
 using Microsoft.AspNetCore.Mvc;
@@ -8,6 +10,7 @@ namespace Desenhos.Api;
 [Route("api/desenhos/{desenhoId:guid}/revisoes")]
 public sealed class RevisoesController(IRepositorioRevisoes repositorio, TimeProvider relogio) : ControllerBase
 {
+    [Authorize(Roles = ControleAcesso.Projetista)]
     [HttpPost]
     [ProducesResponseType<RevisaoResposta>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -29,6 +32,7 @@ public sealed class RevisoesController(IRepositorioRevisoes repositorio, TimePro
         };
     }
 
+    [Authorize(Roles = ControleAcesso.Revisor)]
     [HttpPost("{revisaoId:guid}/aprovacao")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -36,6 +40,7 @@ public sealed class RevisoesController(IRepositorioRevisoes repositorio, TimePro
     public Task<IActionResult> Aprovar(Guid desenhoId, Guid revisaoId, CancellationToken cancelamento) =>
         RegistrarDecisao(desenhoId, revisaoId, DecisaoRevisao.Aprovar(), cancelamento);
 
+    [Authorize(Roles = ControleAcesso.Revisor)]
     [HttpPost("{revisaoId:guid}/rejeicao")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

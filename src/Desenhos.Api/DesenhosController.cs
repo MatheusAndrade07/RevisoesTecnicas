@@ -1,3 +1,5 @@
+using Desenhos.Api.Seguranca;
+using Microsoft.AspNetCore.Authorization;
 using System.ComponentModel.DataAnnotations;
 using Desenhos.Application;
 using Desenhos.Domain;
@@ -18,6 +20,7 @@ public sealed record DesenhoResposta(Guid Id, string Codigo, string Titulo)
 [Route("api/desenhos")]
 public sealed class DesenhosController(CadastrarDesenho cadastro, IRepositorioDesenhos repositorio) : ControllerBase
 {
+    [Authorize(Roles = ControleAcesso.Projetista)]
     [HttpPost]
     [ProducesResponseType<DesenhoResposta>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
