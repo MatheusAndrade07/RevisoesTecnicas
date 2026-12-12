@@ -14,8 +14,9 @@ public sealed class DecisaoRevisaoTests
     {
         await using var api = new ApiDeTeste();
         await api.CriarBancoAsync();
-        using var cliente = api.CreateClient();
-        var endereco = await EnviarRevisaoAsync(cliente);
+        using var projetista = api.CriarCliente("Projetista");
+        using var cliente = api.CriarCliente("Revisor");
+        var endereco = await EnviarRevisaoAsync(projetista);
         const string motivo = "Falta indicar a escala.";
 
         using var decisao = aprovar
@@ -37,8 +38,9 @@ public sealed class DecisaoRevisaoTests
     {
         await using var api = new ApiDeTeste();
         await api.CriarBancoAsync();
-        using var cliente = api.CreateClient();
-        var endereco = await EnviarRevisaoAsync(cliente);
+        using var projetista = api.CriarCliente("Projetista");
+        using var cliente = api.CriarCliente("Revisor");
+        var endereco = await EnviarRevisaoAsync(projetista);
 
         var respostas = await Task.WhenAll(
             cliente.PostAsync($"{endereco}/aprovacao", null),
@@ -56,8 +58,9 @@ public sealed class DecisaoRevisaoTests
     {
         await using var api = new ApiDeTeste();
         await api.CriarBancoAsync();
-        using var cliente = api.CreateClient();
-        var endereco = await EnviarRevisaoAsync(cliente);
+        using var projetista = api.CriarCliente("Projetista");
+        using var cliente = api.CriarCliente("Revisor");
+        var endereco = await EnviarRevisaoAsync(projetista);
         var revisao = await cliente.GetFromJsonAsync<RevisaoResposta>(endereco);
         Assert.NotNull(revisao);
 

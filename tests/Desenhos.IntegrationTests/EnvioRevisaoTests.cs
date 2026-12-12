@@ -12,7 +12,7 @@ public sealed class EnvioRevisaoTests
     {
         await using var api = new ApiDeTeste();
         await api.CriarBancoAsync();
-        using var cliente = api.CreateClient();
+        using var cliente = api.CriarCliente("Projetista");
         var primeiro = await CadastrarDesenhoAsync(cliente, "EST-001");
         var segundo = await CadastrarDesenhoAsync(cliente, "EST-002");
         var pedido = new EnvioRevisao(" a ");
@@ -38,7 +38,7 @@ public sealed class EnvioRevisaoTests
     {
         await using var api = new ApiDeTeste();
         await api.CriarBancoAsync();
-        using var cliente = api.CreateClient();
+        using var cliente = api.CriarCliente("Projetista");
         var desenho = await CadastrarDesenhoAsync(cliente, "EST-001");
 
         var respostas = await Task.WhenAll(
@@ -54,7 +54,7 @@ public sealed class EnvioRevisaoTests
     {
         await using var api = new ApiDeTeste();
         await api.CriarBancoAsync();
-        using var cliente = api.CreateClient();
+        using var cliente = api.CriarCliente("Projetista");
         var endereco = $"/api/desenhos/{Guid.NewGuid()}/revisoes";
 
         using var semDesenho = await cliente.PostAsJsonAsync(endereco, new EnvioRevisao("A"));

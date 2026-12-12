@@ -12,7 +12,7 @@ public sealed class CadastroDesenhoTests
     {
         await using var api = new ApiDeTeste();
         await api.CriarBancoAsync();
-        using var cliente = api.CreateClient();
+        using var cliente = api.CriarCliente("Projetista");
         var pedido = new CadastroDesenho("est-001", "Planta do térreo");
 
         using var cadastro = await cliente.PostAsJsonAsync("/api/desenhos", pedido);
@@ -32,7 +32,7 @@ public sealed class CadastroDesenhoTests
     {
         await using var api = new ApiDeTeste();
         await api.CriarBancoAsync();
-        using var cliente = api.CreateClient();
+        using var cliente = api.CriarCliente("Projetista");
 
         var respostas = await Task.WhenAll(
             cliente.PostAsJsonAsync("/api/desenhos", new CadastroDesenho("est-002", "Corte A")),
@@ -47,7 +47,7 @@ public sealed class CadastroDesenhoTests
     {
         await using var api = new ApiDeTeste();
         await api.CriarBancoAsync();
-        using var cliente = api.CreateClient();
+        using var cliente = api.CriarCliente("Projetista");
 
         using var cadastro = await cliente.PostAsJsonAsync("/api/desenhos", new CadastroDesenho("EST-003", " "));
         using var consulta = await cliente.GetAsync($"/api/desenhos/{Guid.NewGuid()}");

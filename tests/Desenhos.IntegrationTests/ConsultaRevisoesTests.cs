@@ -12,7 +12,7 @@ public sealed class ConsultaRevisoesTests
     {
         await using var api = new ApiDeTeste();
         await api.CriarBancoAsync();
-        using var cliente = api.CreateClient();
+        using var cliente = api.CriarCliente("Projetista");
         var historico = await CadastrarDesenhoAsync(cliente, "EST-001");
 
         Assert.Empty((await cliente.GetFromJsonAsync<RevisaoResposta[]>(historico))!);
@@ -27,24 +27,25 @@ public sealed class ConsultaRevisoesTests
     {
         await using var api = new ApiDeTeste();
         await api.CriarBancoAsync();
-        using var cliente = api.CreateClient();
+        using var cliente = api.CriarCliente("Projetista");
         var historico = await CadastrarDesenhoAsync(cliente, "EST-001");
+        using var revisor = api.CriarCliente("Revisor");
         var vigente = $"{historico}/vigente";
         var primeira = await EnviarAsync(cliente, historico, "A");
-        (await cliente.PostAsync($"{primeira}/aprovacao", null)).EnsureSuccessStatusCode();
+        (await revisor.PostAsync($"{primeira}/aprovacao", null)).EnsureSuccessStatusCode();
 
         var segunda = await EnviarAsync(cliente, historico, "B");
         Assert.Equal("A", (await cliente.GetFromJsonAsync<RevisaoResposta>(vigente))!.Codigo);
-        (await cliente.PostAsJsonAsync($"{segunda}/rejeicao", new RejeicaoRevisao("Ajustar escala."))).EnsureSuccessStatusCode();
+        (await revisor.PostAsJsonAsync($"{segunda}/rejeicao", new RejeicaoRevisao("Ajustar escala."))).EnsureSuccessStatusCode();
         Assert.Equal("A", (await cliente.GetFromJsonAsync<RevisaoResposta>(vigente))!.Codigo);
 
         var terceira = await EnviarAsync(cliente, historico, "C");
-        (await cliente.PostAsync($"{terceira}/aprovacao", null)).EnsureSuccessStatusCode();
+        (await revisor.PostAsync($"{terceira}/aprovacao", null)).EnsureSuccessStatusCode();
         Assert.Equal("C", (await cliente.GetFromJsonAsync<RevisaoResposta>(vigente))!.Codigo);
 
         var outroHistorico = await CadastrarDesenhoAsync(cliente, "EST-002");
         var outraRevisao = await EnviarAsync(cliente, outroHistorico, "D");
-        (await cliente.PostAsync($"{outraRevisao}/aprovacao", null)).EnsureSuccessStatusCode();
+        (await revisor.PostAsync($"{outraRevisao}/aprovacao", null)).EnsureSuccessStatusCode();
         Assert.Equal("C", (await cliente.GetFromJsonAsync<RevisaoResposta>(vigente))!.Codigo);
         var revisoes = await cliente.GetFromJsonAsync<RevisaoResposta[]>(historico);
         Assert.NotNull(revisoes);
