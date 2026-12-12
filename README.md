@@ -1,6 +1,6 @@
 # Revisões Técnicas
 
-API REST em ASP.NET Core para o acompanhamento de desenhos técnicos. Permite cadastrar desenhos, enviar revisões para análise e consultá-las por identificador.
+API REST em ASP.NET Core para o acompanhamento de desenhos técnicos. Projetistas cadastram desenhos e enviam revisões. Revisores aprovam ou rejeitam cada envio. Ambos podem consultar a revisão vigente e o histórico das decisões.
 
 ## Executar no Windows
 
@@ -9,11 +9,29 @@ Instale o SDK .NET 10 e o SQL Server Express LocalDB. Na raiz da solução, exec
 ```powershell
 $env:ASPNETCORE_ENVIRONMENT = "Development"
 dotnet tool restore
+$projetista = dotnet user-jwts create --project src/Desenhos.Api --audience revisoes-tecnicas --name projetista-demo --role Projetista --valid-for 1h --output token
+$revisor = dotnet user-jwts create --project src/Desenhos.Api --audience revisoes-tecnicas --name revisor-demo --role Revisor --valid-for 1h --output token
 dotnet ef database update --project src/Desenhos.Infrastructure --startup-project src/Desenhos.Api
+Set-Clipboard $projetista
 dotnet run --project src/Desenhos.Api --urls http://localhost:5090
 ```
 
 Abra [Swagger UI](http://localhost:5090/swagger). Para usar outra instância do SQL Server, configure a variável de ambiente `ConnectionStrings__Desenhos` antes de aplicar a migração.
+
+## Demonstração no Swagger
+
+Os tokens desta demonstração são locais, expiram em uma hora e usam a chave de desenvolvimento do usuário. Em outros ambientes, configure um emissor JWT confiável e a audiência da API. A demonstração usa os dois perfis em etapas:
+
+1. No Swagger, clique em **Authorize**, cole o token do projetista e cadastre um desenho. Envie as revisões A e B usando o identificador retornado.
+2. Em um segundo PowerShell na raiz da solução, execute o comando abaixo para copiar um token de revisor. No Swagger, abra **Authorize**, clique em **Logout** e autorize com esse token.
+
+   ```powershell
+   dotnet user-jwts create --project src/Desenhos.Api --audience revisoes-tecnicas --name revisor-demo --role Revisor --valid-for 1h --output token | Set-Clipboard
+   ```
+
+3. Aprove A e rejeite B com o motivo “Rever escala”. Consulte a vigente e o histórico. A continua vigente e B aparece como rejeitada com o motivo informado.
+
+As operações da API exigem autenticação. Uma chamada sem token válido recebe `401`. Um usuário autenticado que tente uma operação fora do seu perfil recebe `403`.
 
 ## Cadastrar e consultar um desenho
 
